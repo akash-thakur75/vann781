@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Indian Army - Offline Tactical Communication System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Roboto', 'Noto Sans', sans-serif;
+            background: linear-gradient(135deg, #1a472a 0%, #0a2a1a 100%);
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* Military Style Header */
+        .header {
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2px solid #ffd700;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            font-size: 28px;
+        }
+
+        .logo-text {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .logo-text small {
+            font-size: 10px;
+            display: block;
+            color: #ffd700;
+        }
+
+        .status {
+            display: flex;
+            gap: 15px;
+            font-size: 12px;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4caf50;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Navigation Tabs */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: rgba(0,0,0,0.6);
+            border: 1px solid rgba(255,215,0,0.3);
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255,215,0,0.2);
+            border-color: #ffd700;
+        }
+
+        .tab-btn.active {
+            background: #ffd700;
+            color: #1a472a;
+            border-color: #ffd700;
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Communication Cards */
+        .device-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .device-card {
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 15px;
+            border: 1px solid rgba(255,215,0,0.3);
+            transition: transform 0.2s;
+        }
+
+        .device-card:hover {
+            transform: translateY(-2px);
+            border-color: #ffd700;
+        }
+
+        .device-name {
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 8px;
+            color: #ffd700;
+        }
+
+        .device-signal {
+            font-size: 12px;
+            color: #4caf50;
+            margin-bottom: 10px;
+        }
+
+        .connect-btn {
+            background: #ffd700;
+            color: #1a472a;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            transition: all 0.3s;
+        }
+
+        .connect-btn:hover {
+            background: #ffed4a;
+            transform: scale(1.02);
+        }
+
+        /* Chat Area */
+        .chat-container {
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+
+        .chat-messages {
+            height: 300px;
+            overflow-y: auto;
+            padding: 15px;
+        }
+
+        .message {
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message.sent {
+            align-items: flex-end;
+        }
+
+        .message.received {
+            align-items: flex-start;
+        }
+
+        .message-bubble {
+            max-width: 70%;
+            padding: 8px 12px;
+            border-radius: 12px;
+            font-size: 14px;
+        }
+
+        .message.sent .message-bubble {
+            background: #ffd700;
+            color: #1a472a;
+        }
+
+        .message.received .message-bubble {
+            background: rgba(255,255,255,0.2);
+            color: #fff;
+        }
+
+        .message-time {
+            font-size: 10px;
+            margin-top: 4px;
+            opacity: 0.7;
+        }
+
+        .chat-input-area {
+            display: flex;
+            padding: 15px;
+            border-top: 1px solid rgba(255,215,0,0.3);
+            gap: 10px;
+        }
+
+        .chat-input {
+            flex: 1;
+            background: rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,215,0,0.3);
+            color: #fff;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .send-btn {
+            background: #ffd700;
+            color: #1a472a;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* Map Container */
+        .map-container {
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            overflow: hidden;
+            height: 500px;
+            position: relative;
+        }
+
+        #map {
+            width: 100%;
+            height: 100%;
+            background: #2a3e2a;
+        }
+
+        .map-controls {
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            display: flex;
+            gap: 10px;
+            z-index: 10;
+        }
+
+        .map-btn {
+            background: rgba(0,0,0,0.8);
+            border: 1px solid #ffd700;
+            color: #ffd700;
+            padding: 10px;
+            border-radius: 50%;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* AI Camera Section */
+        .camera-container {
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            overflow: hidden;
+            padding: 20px;
+        }
+
+        .camera-preview {
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            aspect-ratio: 4/3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        #cameraFeed {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .camera-placeholder {
+            text-align: center;
+            color: #888;
+        }
+
+        .analysis-result {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(0,0,0,0.5);
+            border-radius: 8px;
+            border-left: 4px solid #ffd700;
+        }
+
+        .terrain-type {
+            font-size: 20px;
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        .confidence {
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .capture-btn {
+            background: #ffd700;
+            color: #1a472a;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 15px;
+            width: 100%;
+        }
+
+        /* Voice Commands */
+        .voice-section {
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .voice-btn {
+            background: #ffd700;
+            color: #1a472a;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+
+        .voice-btn.listening {
+            background: #ff4444;
+            color: #fff;
+            animation: pulse 1s infinite;
+        }
+
+        .voice-command-result {
+            margin-top: 15px;
+            padding: 10px;
+            background: rgba(0,0,0,0.5);
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        /* Location Badge */
+        .location-badge {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.8);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-family: monospace;
+            border-left: 3px solid #ffd700;
+            z-index: 90;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .tab-btn {
+                padding: 8px 16px;
+                font-size: 12px;
+            }
+            
+            .device-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.3);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #ffd700;
+            border-radius: 3px;
+        }
+    </style>
+    <!-- Leaflet CSS for Maps -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">
+            <div class="logo-icon">🎖️</div>
+            <div class="logo-text">
+                TACH-COM <small>Offline Tactical System</small>
+            </div>
+        </div>
+        <div class="status">
+            <div class="status-item">
+                <div class="status-dot"></div>
+                <span>GPS Locked</span>
+            </div>
+            <div class="status-item">
+                <span>🔋 87%</span>
+            </div>
+            <div class="status-item">
+                <span>📡 Offline Mode</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="comms">
+                <span>📡</span> P2P Communication
+            </button>
+            <button class="tab-btn" data-tab="maps">
+                <span>🗺️</span> Offline Maps
+            </button>
+            <button class="tab-btn" data-tab="ai">
+                <span>🤖</span> Terrain AI
+            </button>
+            <button class="tab-btn" data-tab="voice">
+                <span>🎤</span> Voice Cmd
+            </button>
+        </div>
+
+        <!-- Tab 1: Communication -->
+        <div id="comms" class="tab-content active">
+            <div class="device-grid" id="deviceList">
+                <!-- Devices will be populated here -->
+                <div class="device-card">
+                    <div class="device-name">📱 Alpha-01 (Lance Naik)</div>
+                    <div class="device-signal">📶 Signal: Strong | Range: 150m</div>
+                    <button class="connect-btn" onclick="connectDevice('Alpha-01')">Connect</button>
+                </div>
+                <div class="device-card">
+                    <div class="device-name">📱 Bravo-02 (Patrol Unit)</div>
+                    <div class="device-signal">📶 Signal: Medium | Range: 80m</div>
+                    <button class="connect-btn" onclick="connectDevice('Bravo-02')">Connect</button>
+                </div>
+                <div class="device-card">
+                    <div class="device-name">📱 Charlie-03 (Base Camp)</div>
+                    <div class="device-signal">📶 Signal: Strong | Range: 200m</div>
+                    <button class="connect-btn" onclick="connectDevice('Charlie-03')">Connect</button>
+                </div>
+            </div>
+
+            <div class="chat-container">
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message received">
+                        <div class="message-bubble">
+                            System: Select a device to start secure offline communication
+                        </div>
+                        <div class="message-time">Encrypted: AES-256</div>
+                    </div>
+                </div>
+                <div class="chat-input-area">
+                    <input type="text" class="chat-input" id="messageInput" placeholder="Type secure message or share location...">
+                    <button class="send-btn" onclick="sendMessage()">📤 Send</button>
+                    <button class="send-btn" onclick="shareLocation()">📍 Share Location</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 2: Offline Maps -->
+        <div id="maps" class="tab-content">
+            <div class="map-container">
+                <div id="map"></div>
+                <div class="map-controls">
+                    <button class="map-btn" onclick="centerOnUser()">📍</button>
+                    <button class="map-btn" onclick="toggleSatellite()">🛰️</button>
+                </div>
+            </div>
+            <div style="margin-top: 10px; font-size: 12px; text-align: center; opacity: 0.7;">
+                🗺️ Offline Topographic Map | Last Synced: Ladakh Sector
+            </div>
+        </div>
+
+        <!-- Tab 3: AI Terrain Analysis -->
+        <div id="ai" class="tab-content">
+            <div class="camera-container">
+                <div class="camera-preview">
+                    <div class="camera-placeholder" id="cameraPlaceholder">
+                        📸 Camera Feed<br>
+                        <small>Click below to analyze terrain</small>
+                    </div>
+                    <img id="cameraFeed" style="display: none;">
+                </div>
+                <button class="capture-btn" onclick="analyzeTerrain()">
+                    🤖 Analyze Terrain with AI
+                </button>
+                <div class="analysis-result" id="analysisResult" style="display: none;">
+                    <div class="terrain-type" id="terrainType">-</div>
+                    <div class="confidence" id="confidence">Confidence: -</div>
+                    <div id="terrainDescription"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 4: Voice Commands -->
+        <div id="voice" class="tab-content">
+            <div class="voice-section">
+                <center>
+                    <button class="voice-btn" id="voiceBtn" onclick="startVoiceCommand()">
+                        🎤 Start Voice Command
+                    </button>
+                </center>
+                <div class="voice-command-result" id="voiceResult">
+                    💡 Available commands:<br>
+                    • "Show my location"<br>
+                    • "Send help"<br>
+                    • "Share location with team"<br>
+                    • "Find nearest route"<br>
+                    • "What's my position"
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="location-badge" id="locationBadge">
+        📍 Latitude: -- | Longitude: -- | Alt: --m
+    </div>
+
+    <script>
+        // Global Variables
+        let currentMap = null;
+        let userMarker = null;
+        let currentLocation = { lat: 32.7266, lng: 74.8570 }; // Default (J&K region)
+        let connectedDevice = null;
+        let messages = [];
+        
+        // Simulated nearby devices
+        let devices = [
+            { id: 'Alpha-01', name: 'Alpha-01 (Lance Naik)', signal: 'Strong', range: 150, connected: false },
+            { id: 'Bravo-02', name: 'Bravo-02 (Patrol Unit)', signal: 'Medium', range: 80, connected: false },
+            { id: 'Charlie-03', name: 'Charlie-03 (Base Camp)', signal: 'Strong', range: 200, connected: false }
+        ];
+
+        // Offline Map Tiles (using OpenStreetMap with offline fallback)
+        function initMap() {
+            if (currentMap) {
+                currentMap.remove();
+            }
+            
+            currentMap = L.map('map').setView([currentLocation.lat, currentLocation.lng], 13);
+            
+            // Using OpenStreetMap tiles (in real implementation, these would be pre-downloaded)
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors',
+                maxZoom: 18,
+                minZoom: 8
+            }).addTo(currentMap);
+            
+            // Add user marker
+            userMarker = L.marker([currentLocation.lat, currentLocation.lng], {
+                icon: L.divIcon({
+                    html: '🎖️',
+                    className: 'custom-marker',
+                    iconSize: [30, 30]
+                })
+            }).addTo(currentMap);
+            
+            userMarker.bindPopup('Your Location').openPopup();
+            
+            // Add offline waypoints (simulated)
+            addWaypoints();
+        }
+        
+        function addWaypoints() {
+            const waypoints = [
+                { lat: 32.7300, lng: 74.8600, name: 'Patrol Point Alpha' },
+                { lat: 32.7200, lng: 74.8550, name: 'Water Source' },
+                { lat: 32.7250, lng: 74.8650, name: 'Ridge View' }
+            ];
+            
+            waypoints.forEach(wp => {
+                L.marker([wp.lat, wp.lng], {
+                    icon: L.divIcon({
+                        html: '⛰️',
+                        className: 'waypoint-marker',
+                        iconSize: [20, 20]
+                    })
+                }).addTo(currentMap).bindPopup(wp.name);
+            });
+        }
+        
+        function centerOnUser() {
+            if (currentMap && currentLocation) {
+                currentMap.setView([currentLocation.lat, currentLocation.lng], 15);
+            }
+        }
+        
+        function toggleSatellite() {
+            alert("🛰️ Offline satellite imagery would load from local storage\nCurrently using topographic base map");
+        }
+        
+        // Get GPS Location (Simulated - In real app would use browser geolocation)
+        function getCurrentLocation() {
+            if ("geolocation" in navigator) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        currentLocation = {
+                            lat: position.coords.latitude,
+                            lng: position.coords.longitude
+                        };
+                        updateLocationBadge();
+                        if (userMarker && currentMap) {
+                            userMarker.setLatLng([currentLocation.lat, currentLocation.lng]);
+                            currentMap.setView([currentLocation.lat, currentLocation.lng], 14);
+                        }
+                    },
+                    (error) => {
+                        console.log("Using default location");
+                        updateLocationBadge();
+                    }
+                );
+            } else {
+                updateLocationBadge();
+            }
+        }
+        
+        function updateLocationBadge() {
+            document.getElementById('locationBadge').innerHTML = 
+                `📍 Lat: ${currentLocation.lat.toFixed(6)} | Lng: ${currentLocation.lng.toFixed(6)} | Alt: ~1850m`;
+        }
+        
+        // P2P Communication Functions (Simulated)
+        function connectDevice(deviceId) {
+            const device = devices.find(d => d.name.includes(deviceId));
+            if (device) {
+                connectedDevice = device;
+                addChatMessage(`system`, `Connected to ${device.name} via secure offline channel (AES-256 encrypted)`, 'received');
+                document.getElementById('messageInput').placeholder = `Message to ${device.name}...`;
+            }
+        }
+        
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            if (!connectedDevice) {
+                addChatMessage('system', 'Please connect to a device first', 'received');
+                return;
+            }
+            
+            addChatMessage(message, 'You', 'sent');
+            input.value = '';
+            
+            // Simulate reply after 1 second
+            setTimeout(() => {
+                const replies = [
+                    "Roger that, copy.",
+                    "Message received. Proceeding.",
+                    "Location confirmed. Stand by.",
+                    "Copy that. Maintaining radio silence.",
+                    "Understood. Will relay to base."
+                ];
+                const randomReply = replies[Math.floor(Math.random() * replies.length)];
+                addChatMessage(randomReply, connectedDevice.name, 'received');
+            }, 1000);
+        }
+        
+        function shareLocation() {
+            if (!connectedDevice) {
+                alert('Please connect to a device first');
+                return;
+            }
+            
+            const locationMsg = `📍 SHARED LOCATION: ${currentLocation.lat.toFixed(6)}, ${currentLocation.lng.toFixed(6)} | Altitude: ~1850m`;
+            addChatMessage(locationMsg, 'You', 'sent');
+            
+            // Simulate location receipt confirmation
+            setTimeout(() => {
+                addChatMessage(`✅ Location received. Sending coordinates to command.`, connectedDevice.name, 'received');
+            }, 500);
+        }
+        
+        function addChatMessage(content, sender, type) {
+            const messagesDiv = document.getElementById('chatMessages');
+            const time = new Date().toLocaleTimeString();
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            messageDiv.innerHTML = `
+                <div class="message-bubble">
+                    <strong>${sender}:</strong> ${content}
+                </div>
+                <div class="message-time">${time} | 🔒 Encrypted</div>
+            `;
+            
+            messagesDiv.appendChild(messageDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+        
+        // AI Terrain Analysis (Simulated with realistic outputs)
+        function analyzeTerrain() {
+            const resultDiv = document.getElementById('analysisResult');
+            const terrainTypeSpan = document.getElementById('terrainType');
+            const confidenceSpan = document.getElementById('confidence');
+            const descriptionDiv = document.getElementById('terrainDescription');
+            
+            resultDiv.style.display = 'block';
+            
+            // Simulate AI analysis (in real implementation, this would use TensorFlow.js)
+            const terrainTypes = [
+                { type: '🏔️ Mountain Trail', confidence: 87, desc: 'Rocky terrain with elevation gain. Suitable for tactical movement. Watch for loose rocks.' },
+                { type: '🌲 Dense Jungle Path', confidence: 92, desc: 'Thick vegetation coverage. Good concealment. Slow movement advised.' },
+                { type: '🏜️ Rocky Ridge', confidence: 78, desc: 'Exposed ridge line. Good visibility but limited cover. Move in dispersed formation.' },
+                { type: '🏞️ River Bed', confidence: 84, desc: 'Dry river bed. Natural concealment. Potential ambush points on both sides.' },
+                { type: '⛰️ High Altitude Pass', confidence: 91, desc: 'High altitude terrain. Risk of altitude sickness. Monitor oxygen levels.' }
+            ];
+            
+            const randomTerrain = terrainTypes[Math.floor(Math.random() * terrainTypes.length)];
+            
+            terrainTypeSpan.innerHTML = `${randomTerrain.type}`;
+            confidenceSpan.innerHTML = `Confidence: ${randomTerrain.confidence}%`;
+            descriptionDiv.innerHTML = `📋 Analysis: ${randomTerrain.desc}<br><br>🎯 Tactical Recommendation: ${randomTerrain.confidence > 85 ? 'Proceed with caution' : 'Reconnaissance recommended'}`;
+            
+            // Show camera preview
+            const cameraFeed = document.getElementById('cameraFeed');
+            const placeholder = document.getElementById('cameraPlaceholder');
+            
+            // Simulate camera preview with placeholder
+            cameraFeed.style.display = 'block';
+            placeholder.style.display = 'none';
+            cameraFeed.src = `https://picsum.photos/400/300?random=${Math.random()}`;
+        }
+        
+        // Voice Command (Web Speech API)
+        function startVoiceCommand() {
+            const voiceBtn = document.getElementById('voiceBtn');
+            
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                alert('Voice recognition not supported in this browser');
+                return;
+            }
+            
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const recognition = new SpeechRecognition();
+            
+            recognition.lang = 'en-IN';
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+            
+            voiceBtn.classList.add('listening');
+            voiceBtn.innerHTML = '🎤 Listening...';
+            
+            recognition.start();
+            
+            recognition.onresult = (event) => {
+                const command = event.results[0][0].transcript.toLowerCase();
+                voiceBtn.classList.remove('listening');
+                voiceBtn.innerHTML = '🎤 Start Voice Command';
+                
+                processVoiceCommand(command);
+            };
+            
+            recognition.onerror = () => {
+                voiceBtn.classList.remove('listening');
+                voiceBtn.innerHTML = '🎤 Start Voice Command';
+                document.getElementById('voiceResult').innerHTML = '❌ Could not recognize command. Please try again.';
+            };
+            
+            recognition.onend = () => {
+                voiceBtn.classList.remove('listening');
+                voiceBtn.innerHTML = '🎤 Start Voice Command';
+            };
+        }
+        
+        function processVoiceCommand(command) {
+            const resultDiv = document.getElementById('voiceResult');
+            
+            if (command.includes('show my location') || command.includes('where am i') || command.includes('my position')) {
+                resultDiv.innerHTML = `📍 Your current location: Latitude ${currentLocation.lat.toFixed(6)}, Longitude ${currentLocation.lng.toFixed(6)}<br>📏 Grid Reference: ${getGridReference(currentLocation.lat, currentLocation.lng)}`;
+                
+                // Also speak the response
+                speakResponse(`Your location is latitude ${currentLocation.lat.toFixed(4)} longitude ${currentLocation.lng.toFixed(4)}`);
+                
+            } else if (command.includes('send help') || command.includes('emergency')) {
+                resultDiv.innerHTML = `🆘 EMERGENCY ALERT SENT!<br>Location: ${currentLocation.lat.toFixed(6)}, ${currentLocation.lng.toFixed(6)}<br>📡 Broadcasting via offline mesh network...`;
+                addChatMessage('🚨 EMERGENCY: Help requested! Location shared via mesh network.', 'System', 'received');
+                speakResponse("Emergency alert sent to nearby units");
+                
+            } else if (command.includes('share location')) {
+                if (connectedDevice) {
+                    shareLocation();
+                    resultDiv.innerHTML = `✅ Location shared with ${connectedDevice.name}`;
+                    speakResponse(`Location shared with ${connectedDevice.name}`);
+                } else {
+                    resultDiv.innerHTML = `⚠️ No device connected. Connect to a device first.`;
+                    speakResponse("No device connected. Please connect to a device first");
+                }
+                
+            } else if (command.includes('find route') || command.includes('nearest')) {
+                resultDiv.innerHTML = `🗺️ Calculating safest route...<br>→ Nearest waypoint: 250m North-West<br>→ Estimated time: 8 minutes<br>→ Terrain: Moderate difficulty`;
+                speakResponse("Nearest waypoint is 250 meters north west");
+                
+            } else {
+                resultDiv.innerHTML = `❓ Command not recognized: "${command}"<br><br>💡 Try: "Show my location", "Send help", or "Share location with team"`;
+                speakResponse("Command not recognized");
+            }
+        }
+        
+        function getGridReference(lat, lng) {
+            // Simplified MGRS-like conversion
+            const latZone = Math.floor(lat);
+            const lngZone = Math.floor(lng);
+            return `${Math.abs(latZone)}${latZone >= 0 ? 'N' : 'S'} ${Math.abs(lngZone)}${lngZone >= 0 ? 'E' : 'W'} ${Math.floor((lat % 1) * 100)}${Math.floor((lng % 1) * 100)}`;
+        }
+        
+        function speakResponse(text) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-IN';
+                utterance.rate = 0.9;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+        
+        // Tab Switching
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tabId = btn.getAttribute('data-tab');
+                
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                document.getElementById(tabId).classList.add('active');
+                
+                // Refresh map if needed
+                if (tabId === 'maps' && currentMap) {
+                    setTimeout(() => {
+                        currentMap.invalidateSize();
+                    }, 100);
+                }
+            });
+        });
+        
+        // Initialize
+        window.onload = () => {
+            initMap();
+            getCurrentLocation();
+            
+            // Update location every 30 seconds
+            setInterval(getCurrentLocation, 30000);
+            
+            console.log("Offline Tactical Communication System Initialized");
+            console.log("Mode: Offline | Encryption: Active | Mesh Network: Standby");
+        };
+        
+        // Offline Service Worker Registration (for caching)
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js').catch(err => {
+                console.log('Service worker registration failed');
+            });
+        }
+    </script>
+</body>
+</html>
